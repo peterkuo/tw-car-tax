@@ -55,3 +55,11 @@ node tools/preview.mjs
 
 - 本版聚焦「自用車／個人機車／自用貨車」全年定額課徵之過戶按日折算；營業用小客車（每季徵收）與計程車（免徵燃料費）未列入主畫面車種，免責聲明與說明已載明適用範圍。
 - 下一步：由 **GH 發布員** 單線排隊建立 `peterkuo/tw-car-tax`、推送 `main`、啟用 GitHub Pages、驗收正式站並投遞 `directory-queue`（標註 `data-region="TW"` 與 `Beta`）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T09:38:13.402Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/tw-car-tax（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/tw-car-tax/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs tw-car-tax --sync --queue` 投遞至 `webApps` 待合批收錄。
