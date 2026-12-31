@@ -1,0 +1,2040 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Calculates Taiwan license tax and fuel (highway) fee by engine CC or EV horsepower tiers with exact daily pro-ration for used car and scooter transfers.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TW Vehicle Tax Pro-Rata Calc">
+  <meta property="og:description" content="Taiwan license tax and fuel fee pro-rata calculator for used car, scooter, and EV transfers.">
+  <title>TW Vehicle Tax Pro-Rata Calc</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #2c382f;
+  --soft: #59655c;
+  --accent: #345747;
+  --accent-ink: #ffffff;
+  --accent-tint: #ebf1ed;
+  --line: #dfddd3;
+  --control-bg: #ebe9e0;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px); }
+}
+
+@media (max-height: 500px) {
+  :root { --top-gap: 28px; }
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+
+main {
+  width: min(100%, 58rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+strong#appTitle {
+  font-size: clamp(1.1rem, 2.6vw, 1.35rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.region-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--soft);
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  user-select: text;
+}
+
+.meta-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: .82rem;
+  color: var(--soft);
+  user-select: text;
+}
+
+.byline {
+  opacity: .85;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: .92rem;
+  color: var(--soft);
+  line-height: 1.4;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+button, select, input[type="number"], input[type="date"], #offline {
+  font: inherit;
+  color: inherit;
+  border-radius: var(--radius);
+  min-height: var(--tap-min);
+  touch-action: manipulation;
+}
+
+button, #offline {
+  min-width: var(--tap-min);
+  border: 0;
+  background: var(--control-bg);
+  padding: 8px 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+  transition: filter .12s ease, background-color .12s ease;
+}
+
+button:active, #offline:active { filter: brightness(.92); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button:disabled:active { filter: none; }
+
+:focus-visible {
+  outline: 3px solid #246454;
+  outline-offset: 2px;
+}
+
+#help {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.workspace {
+  display: grid;
+  gap: 14px;
+  align-items: start;
+}
+
+@media (min-width: 820px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.field-group {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.field-label {
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.sub-label {
+  margin-top: 4px;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--bg);
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+
+.segmented.two-col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.seg-btn {
+  background: transparent;
+  min-height: var(--tap-min);
+  padding: 6px 8px;
+  border-radius: 10px;
+  font-size: .9rem;
+  font-weight: 500;
+  color: var(--soft);
+  text-align: center;
+  line-height: 1.25;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 3px #00000014;
+}
+
+.mini-segmented {
+  display: inline-flex;
+  gap: 4px;
+  background: var(--bg);
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+
+.mini-segmented[hidden] { display: none; }
+
+.mini-btn {
+  min-height: 44px;
+  min-width: 48px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: transparent;
+  font-size: .84rem;
+  font-weight: 600;
+  color: var(--soft);
+}
+
+.mini-btn[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 2px #00000012;
+}
+
+.input-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0 12px;
+  min-height: 48px;
+}
+
+.input-box input[type="number"] {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 8px 0;
+  font-size: 1.18rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.input-box:focus-within {
+  outline: 3px solid #246454;
+  outline-offset: 1px;
+}
+
+.input-unit {
+  font-size: .92rem;
+  font-weight: 600;
+  color: var(--soft);
+  flex: 0 0 auto;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip-btn {
+  min-height: 44px;
+  min-width: 48px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: .84rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.chip-btn.active {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.tier-badge {
+  margin: 0;
+  font-size: .84rem;
+  color: var(--accent);
+  font-weight: 500;
+  min-height: 1.3em;
+}
+
+.tier-badge.invalid {
+  color: #8b3a2b;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: .86rem;
+  color: var(--soft);
+  cursor: pointer;
+}
+
+.checkbox-row[hidden] { display: none; }
+
+.checkbox-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.date-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.date-row input[type="date"] {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: 8px 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.secondary-btn {
+  background: var(--control-bg);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.hint-text {
+  margin: 0;
+  font-size: .82rem;
+  color: var(--soft);
+  line-height: 1.4;
+}
+
+.ev-banner {
+  background: var(--accent-tint);
+  border: 1px solid #c5d6cc;
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 4px;
+}
+
+.ev-banner[hidden] { display: none; }
+
+.ev-exempt {
+  margin: 0;
+  font-size: .86rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.ev-ref {
+  margin: 0;
+  font-size: .82rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.year-meta {
+  margin: 0;
+  font-size: .85rem;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.summary-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 4px;
+}
+
+.summary-box.primary-box {
+  background: var(--accent-tint);
+  border-color: #c2d4ca;
+}
+
+.summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: .88rem;
+  font-weight: 600;
+}
+
+.days-pill {
+  font-size: .8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.money-lg {
+  font-size: clamp(1.75rem, 5.5vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.money-md {
+  font-size: clamp(1.35rem, 4vw, 1.7rem);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.summary-sub {
+  margin: 0;
+  font-size: .8rem;
+  color: var(--soft);
+  line-height: 1.35;
+}
+
+.breakdown-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.breakdown-table th,
+.breakdown-table td {
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+
+.breakdown-table th.num,
+.breakdown-table td.num {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.breakdown-table thead th {
+  font-size: .8rem;
+  color: var(--soft);
+  font-weight: 600;
+}
+
+.breakdown-table tr.total-row th,
+.breakdown-table tr.total-row td {
+  border-bottom: 0;
+  font-weight: 700;
+  padding-top: 10px;
+}
+
+.daily-note {
+  margin: 0;
+  font-size: .78rem;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.primary-btn {
+  flex: 1 1 10rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.ghost-btn {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--soft);
+}
+
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: .78rem;
+  color: var(--soft);
+  line-height: 1.45;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+}
+
+/* Dialog */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+dialog::backdrop { background: #262d294d; }
+
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+h2 { margin: 0; font-size: 1.15rem; }
+h3 { margin: 14px 0 .25rem; font-size: 1rem; }
+p { margin-top: .25rem; }
+
+.dialog-lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+
+.dialog-lang-row label {
+  font-weight: 600;
+  font-size: .92rem;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: 100%;
+  white-space: nowrap;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 6px 10px;
+  font-size: .95rem;
+}
+
+.help-section p {
+  font-size: .9rem;
+  line-height: 1.55;
+  margin: 0 0 10px;
+}
+
+#offline {
+  display: flex;
+  margin-top: 1rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  border-top: 1px solid #d3d3c9;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  font-size: .9rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .25rem;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+footer a, summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--control-bg);
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: .6; }
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: .92rem;
+}
+
+#versions {
+  margin-block: 1rem;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: .92rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#pastVersions div {
+  flex: 1 0 6rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#pastVersions time {
+  display: block;
+  font-weight: 400;
+  font-size: .85rem;
+  color: var(--soft);
+}
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--control-bg);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 12px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+  touch-action: manipulation;
+}
+#pastVersions span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 2 0 max-content;
+  max-width: 100%;
+}
+#pastVersions a {
+  flex: 1 0 auto;
+  min-width: 4rem;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: .72; }
+
+/* Top-layer toast (R098) */
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: opacity .18s ease;
+}
+#toast:not(:popover-open):not(.show) { display: none; }
+#toast:popover-open, #toast.show { opacity: 1; }
+#toast.interactive { pointer-events: auto; }
+.toast-undo {
+  background: var(--surface);
+  color: var(--ink);
+  min-height: 44px;
+  min-width: 44px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle" data-text="appTitle">TW Vehicle Tax Calc</strong>
+          <span class="region-badge" dir="ltr" data-text="regionBadge">TW</span>
+        </div>
+        <div class="meta-row" dir="ltr">
+          <small id="version"></small>
+          <small class="byline">by TaiOne</small>
+        </div>
+      </div>
+      <button id="help" type="button" aria-label="Help & Settings" aria-haspopup="dialog">?</button>
+    </header>
+
+    <p class="subtitle" data-text="subtitle">Taiwan license tax &amp; fuel (highway) fee pro-ration for used vehicle transfers</p>
+
+    <div class="workspace">
+      <section class="card controls-card" aria-label="Vehicle & Transfer Settings">
+        <div class="field-group">
+          <span class="field-label" data-text="vehicleLabel">Vehicle type</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="vehicleGroupLabel">
+            <button type="button" class="seg-btn" data-type="car" aria-pressed="true" data-text="typeCar">Private Car</button>
+            <button type="button" class="seg-btn" data-type="moto" aria-pressed="false" data-text="typeMoto">Scooter / Moto</button>
+            <button type="button" class="seg-btn" data-type="truck" aria-pressed="false" data-text="typeTruck">Private Truck</button>
+          </div>
+          <span id="vehicleGroupLabel" class="sr-only" data-text="vehicleLabel">Vehicle type</span>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label" data-text="powerLabel">Powertrain</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="powerGroupLabel">
+            <button type="button" class="seg-btn" data-fuel="gasoline" aria-pressed="true" data-text="fuelGasoline">Gasoline</button>
+            <button type="button" class="seg-btn" data-fuel="diesel" aria-pressed="false" data-text="fuelDiesel">Diesel</button>
+            <button type="button" class="seg-btn" data-fuel="ev" aria-pressed="false" data-text="fuelEv">Electric (EV)</button>
+          </div>
+          <span id="powerGroupLabel" class="sr-only" data-text="powerLabel">Powertrain</span>
+        </div>
+
+        <div class="field-group">
+          <div class="label-row">
+            <label id="specLabel" for="specInput" class="field-label" data-text="specLabelCc">Engine displacement (c.c.)</label>
+            <div id="evUnitGroup" class="mini-segmented" hidden>
+              <button type="button" class="mini-btn" data-unit="hp" aria-pressed="true" data-text="unitHp">HP</button>
+              <button type="button" class="mini-btn" data-unit="ps" aria-pressed="false" data-text="unitPs">PS</button>
+            </div>
+          </div>
+          <div class="input-box">
+            <input id="specInput" type="number" inputmode="decimal" min="1" step="any" value="1800" autocomplete="off">
+            <span id="specUnitText" class="input-unit" dir="ltr">c.c.</span>
+          </div>
+          <div id="presetChips" class="chip-row" aria-label="Quick presets"></div>
+          <p id="tierBadge" class="tier-badge"></p>
+          <label id="evSimWrap" class="checkbox-row" hidden>
+            <input id="evSimulate" type="checkbox">
+            <span data-text="evSimulateLabel">Preview statutory horsepower tier (pre-exemption / post-2030 reference)</span>
+          </label>
+        </div>
+
+        <div class="field-group">
+          <label for="transferDate" class="field-label" data-text="transferDateLabel">Transfer date</label>
+          <div class="date-row">
+            <input id="transferDate" type="date" required>
+            <button id="todayBtn" type="button" class="secondary-btn" data-text="todayBtn">Today</button>
+          </div>
+          <span class="field-label sub-label" data-text="splitRuleLabel">Transfer day belongs to</span>
+          <div class="segmented two-col" role="radiogroup" aria-labelledby="splitGroupLabel">
+            <button type="button" class="seg-btn" data-rule="buyer" aria-pressed="true" data-text="ruleBuyer">Buyer owns transfer day</button>
+            <button type="button" class="seg-btn" data-rule="seller" aria-pressed="false" data-text="ruleSeller">Seller owns transfer day</button>
+          </div>
+          <span id="splitGroupLabel" class="sr-only" data-text="splitRuleLabel">Transfer day belongs to</span>
+          <p id="ruleHint" class="hint-text"></p>
+        </div>
+      </section>
+
+      <section class="card result-card" aria-label="Pro-Rata Calculation Result" aria-live="polite">
+        <div id="evBanner" class="ev-banner" hidden>
+          <p id="evExemptText" class="ev-exempt"></p>
+          <p id="evRefText" class="ev-ref"></p>
+        </div>
+
+        <p id="yearMeta" class="year-meta" dir="auto"></p>
+
+        <div class="summary-grid">
+          <div class="summary-box primary-box">
+            <div class="summary-head">
+              <span data-text="buyerTitle">Buyer share</span>
+              <span id="buyerDaysTag" class="days-pill" dir="ltr"></span>
+            </div>
+            <output id="buyerTotalOut" class="money-lg" dir="ltr">NT$ 0</output>
+            <p class="summary-sub" data-text="buyerNotePaid">If seller already paid full year at DMV, buyer reimburses seller:</p>
+          </div>
+
+          <div class="summary-box">
+            <div class="summary-head">
+              <span data-text="sellerTitle">Seller share</span>
+              <span id="sellerDaysTag" class="days-pill" dir="ltr"></span>
+            </div>
+            <output id="sellerTotalOut" class="money-md" dir="ltr">NT$ 0</output>
+            <p class="summary-sub" data-text="sellerNoteUnpaid">If buyer pays full year at DMV instead, seller reimburses buyer:</p>
+          </div>
+        </div>
+
+        <table class="breakdown-table">
+          <thead>
+            <tr>
+              <th scope="col" data-text="colItem">Tax / Fee</th>
+              <th scope="col" class="num" data-text="colAnnual">Annual</th>
+              <th scope="col" class="num" data-text="colSeller">Seller</th>
+              <th scope="col" class="num" data-text="colBuyer">Buyer</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-text="rowLicense">Vehicle License Tax</td>
+              <td id="annualLicenseCell" class="num" dir="ltr">0</td>
+              <td id="sellerLicenseCell" class="num" dir="ltr">0</td>
+              <td id="buyerLicenseCell" class="num" dir="ltr">0</td>
+            </tr>
+            <tr>
+              <td data-text="rowFuel">Highway Fee (Fuel)</td>
+              <td id="annualFuelCell" class="num" dir="ltr">0</td>
+              <td id="sellerFuelCell" class="num" dir="ltr">0</td>
+              <td id="buyerFuelCell" class="num" dir="ltr">0</td>
+            </tr>
+            <tr class="total-row">
+              <th scope="row" data-text="rowTotal">Total</th>
+              <td id="annualTotalCell" class="num" dir="ltr">0</td>
+              <td id="sellerTotalCell" class="num" dir="ltr">0</td>
+              <td id="buyerTotalCell" class="num" dir="ltr">0</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p id="dailyRateNote" class="daily-note"></p>
+
+        <div class="action-bar">
+          <button id="copyResult" type="button" class="primary-btn">
+            <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="7" y="7" width="9" height="10" rx="2"/>
+              <path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
+            </svg>
+            <span data-text="copyResult">Copy breakdown</span>
+          </button>
+          <button id="shareResult" type="button" class="secondary-btn">
+            <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="15" cy="4.5" r="2"/>
+              <circle cx="5" cy="10" r="2"/>
+              <circle cx="15" cy="15.5" r="2"/>
+              <path d="M6.8 9l6.4-3.5M6.8 11l6.4 3.5"/>
+            </svg>
+            <span data-text="shareResult">Share link</span>
+          </button>
+          <button id="resetDefaults" type="button" class="ghost-btn" data-text="resetBtn">Reset</button>
+        </div>
+
+        <p class="disclaimer" data-text="disclaimer"></p>
+      </section>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Settings</h2>
+      <button id="close" type="button" aria-label="Close">×</button>
+    </form>
+
+    <div class="dialog-lang-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+
+    <section class="help-section">
+      <h3 data-text="faqTitle">Taiwan Transfer Tax Rules (TW Only)</h3>
+      <p data-text="faqPayFirst"></p>
+      <p data-text="faqProRata"></p>
+      <p data-text="faqEv"></p>
+      <p data-text="faqPrivacy"></p>
+      <p class="disclaimer" data-text="disclaimer"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=tw-car-tax&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps" aria-label="More apps by TaiOne (opens in new tab)">More apps by TaiOne ↗</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<script>
+const RELEASE = 'v002';
+</script>
+<script>
+'use strict';
+
+// (A) Region-restricted TW app: UI ships zh-TW + en; other locales fall back safely to en.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "TW Vehicle Tax Calc",
+    "regionBadge": "TW",
+    "docTitle": "TW Vehicle Tax Pro-Rata Calc",
+    "subtitle": "Taiwan license tax & fuel (highway) fee pro-ration for used vehicle transfers",
+    "vehicleLabel": "Vehicle type",
+    "typeCar": "Private Car",
+    "typeMoto": "Scooter / Moto",
+    "typeTruck": "Private Truck",
+    "powerLabel": "Powertrain",
+    "fuelGasoline": "Gasoline",
+    "fuelDiesel": "Diesel",
+    "fuelEv": "Electric (EV)",
+    "specLabelCc": "Engine displacement (c.c.)",
+    "specLabelHp": "Max motor output",
+    "unitCc": "c.c.",
+    "unitHp": "HP",
+    "unitPs": "PS",
+    "evSimulateLabel": "Preview statutory horsepower tier (pre-exemption / post-2030 reference)",
+    "evExemptBadge": "EV tax & fuel fee exempt through 2030-12-31 — actual due NT$ 0",
+    "evRefNote": "Statutory EV license bracket: NT$ {amount}/yr (currently exempt)",
+    "transferDateLabel": "Transfer date",
+    "todayBtn": "Today",
+    "splitRuleLabel": "Transfer day belongs to",
+    "ruleBuyer": "Buyer owns transfer day",
+    "ruleSeller": "Seller owns transfer day",
+    "ruleHintBuyer": "Standard practice: Seller covers Jan 1 – day before transfer; Buyer covers transfer day – Dec 31.",
+    "ruleHintSeller": "Seller covers Jan 1 – transfer day; Buyer covers day after transfer – Dec 31.",
+    "yearInfo": "{year} ({yearType}, {totalDays} days) · Seller {sellerDays}d / Buyer {buyerDays}d",
+    "yearCommon": "Common year",
+    "yearLeap": "Leap year",
+    "tierMatched": "Bracket: {tier}",
+    "tierInvalid": "Enter a positive displacement or motor output to calculate.",
+    "buyerTitle": "Buyer share",
+    "buyerNotePaid": "If seller already paid full year at DMV, buyer reimburses seller:",
+    "sellerTitle": "Seller share",
+    "sellerNoteUnpaid": "If buyer pays full year at DMV instead, seller reimburses buyer:",
+    "daysFraction": "{days} / {total} days",
+    "colItem": "Tax / Fee",
+    "colAnnual": "Annual",
+    "colSeller": "Seller",
+    "colBuyer": "Buyer",
+    "rowLicense": "Vehicle License Tax",
+    "rowFuel": "Highway Fee (Fuel)",
+    "rowTotal": "Total",
+    "dailyRateNote": "≈ NT$ {daily}/day · Each item rounded to nearest NT$ 1 so Seller + Buyer = Annual",
+    "copyResult": "Copy breakdown",
+    "shareResult": "Share link",
+    "resetBtn": "Reset",
+    "undoBtn": "Undo",
+    "copiedToast": "Breakdown copied to clipboard",
+    "sharedToast": "Summary ready to share",
+    "copyFailedToast": "Copy failed — select text directly",
+    "resetToast": "Inputs restored to defaults",
+    "disclaimer": "For local estimation only; not formal legal or tax advice. Based on Taiwan MOF Vehicle License Tax Act (Art. 6) & MOTC Highway Maintenance (Fuel) Fee tables. Actual amounts follow DMV & local tax office assessment.",
+    "help": "Help & Settings",
+    "close": "Close",
+    "language": "Language",
+    "auto": "Automatic",
+    "faqTitle": "Taiwan Transfer Tax Rules (TW Only)",
+    "faqPayFirst": "Full-year settlement required at transfer: Under Taiwan DMV rules, the seller must clear the entire calendar year's license tax and fuel fee before transfer—even in Jan–Mar before bills are mailed. The government does not issue pro-rata refunds on transfers, so buyer and seller settle the split privately.",
+    "faqProRata": "Exact day count & rounding: Common years use 365 days and leap years use 366 days. Each tax is rounded to the nearest NT$ 1 so Seller + Buyer always equals the exact annual fee.",
+    "faqEv": "Electric vehicles (EV): Full-electric cars and scooters are exempt from license tax through Dec 31, 2030 and currently exempt from fuel/highway fees. Toggle the preview option to inspect statutory horsepower tiers.",
+    "faqPrivacy": "Offline & private: 100% local computation with zero uploads. Downloaded offline HTML works without internet.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsLabel": "More apps by TaiOne (opens in new tab)",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "shareSummaryHeader": "Taiwan Vehicle Tax Transfer Pro-Rata",
+    "shareVehicleLine": "Vehicle: {vehicle} · {power} · {spec} ({tier})",
+    "shareDateLine": "Transfer: {date} ({yearType} {totalDays}d · {rule})",
+    "shareAnnualLine": "Annual: NT$ {annual} (License {license} + Fuel {fuel})",
+    "shareBuyerLine": "Buyer ({buyerDays}d): NT$ {buyer} (License {bLicense} + Fuel {bFuel})",
+    "shareSellerLine": "Seller ({sellerDays}d): NT$ {seller} (License {sLicense} + Fuel {sFuel})"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appTitle": "牌照稅燃料費過戶折算器",
+    "regionBadge": "台灣 TW",
+    "docTitle": "牌照稅燃料費過戶折算器",
+    "subtitle": "依排氣量或電動車馬力級距，精算台灣二手汽機車過戶按日分攤",
+    "vehicleLabel": "車種",
+    "typeCar": "自用小客車",
+    "typeMoto": "機車／重機",
+    "typeTruck": "自用貨車",
+    "powerLabel": "動力類型",
+    "fuelGasoline": "汽油",
+    "fuelDiesel": "柴油",
+    "fuelEv": "純電 EV",
+    "specLabelCc": "汽缸排氣量（c.c.）",
+    "specLabelHp": "馬達最大馬力",
+    "unitCc": "c.c.",
+    "unitHp": "HP",
+    "unitPs": "PS",
+    "evSimulateLabel": "模擬法定馬力級距原額（2030 免稅期滿或對照參考）",
+    "evExemptBadge": "純電車依法免徵牌照稅至 2030/12/31 且免徵燃料費 — 實付 NT$ 0",
+    "evRefNote": "法定馬力級距原額參考：牌照稅 NT$ {amount}／年（目前免徵）",
+    "transferDateLabel": "過戶日期",
+    "todayBtn": "今天",
+    "splitRuleLabel": "過戶當日稅費歸屬",
+    "ruleBuyer": "過戶日歸買方",
+    "ruleSeller": "過戶日歸賣方",
+    "ruleHintBuyer": "業界慣例：賣方負擔 1/1 至過戶前一日；買方負擔過戶當日至 12/31。",
+    "ruleHintSeller": "賣方負擔 1/1 至過戶當日；買方負擔過戶翌日至 12/31。",
+    "yearInfo": "{year} {yearType}（{totalDays} 天）· 賣方 {sellerDays} 天／買方 {buyerDays} 天",
+    "yearCommon": "平年",
+    "yearLeap": "閏年",
+    "tierMatched": "對應級距：{tier}",
+    "tierInvalid": "請輸入大於 0 的排氣量或馬力數值。",
+    "buyerTitle": "買方應負擔",
+    "buyerNotePaid": "若賣方已繳清全年稅費，買方應補貼賣方：",
+    "sellerTitle": "賣方應負擔",
+    "sellerNoteUnpaid": "若改由買方於監理站代繳全年，賣方應補貼買方：",
+    "daysFraction": "{days} / {total} 天",
+    "colItem": "稅費項目",
+    "colAnnual": "全年稅額",
+    "colSeller": "賣方負擔",
+    "colBuyer": "買方負擔",
+    "rowLicense": "使用牌照稅",
+    "rowFuel": "公路養管費（燃料費）",
+    "rowTotal": "合計",
+    "dailyRateNote": "約 NT$ {daily}／天 · 各項四捨五入至整數元，確保「賣方 + 買方 = 全年」",
+    "copyResult": "複製結算明細",
+    "shareResult": "分享試算結果",
+    "resetBtn": "重設",
+    "undoBtn": "復原",
+    "copiedToast": "已複製過戶折算明細",
+    "sharedToast": "已準備好分享內容",
+    "copyFailedToast": "無法自動複製，請手動選取文字",
+    "resetToast": "已重設為預設試算條件",
+    "disclaimer": "僅供本機試算參考，非正式法律／稅務意見。費率依據財政部《使用牌照稅法》第 6 條附表及交通部公路局《公路使用養護安全管理費（原汽車燃料使用費）費額表》；實際金額以監理機關及稅捐處核定為準。",
+    "help": "說明與設定",
+    "close": "關閉",
+    "language": "語言",
+    "auto": "自動偵測",
+    "faqTitle": "台灣過戶分攤規則與法源（僅適用台灣）",
+    "faqPayFirst": "過戶須先繳清全年：依台灣監理規定，過戶時原車主須繳清當年度全年牌照稅與公路養管費（含 1–3 月尚未開徵期間亦須預繳）。過戶時政府不另退稅，故實務上由買賣雙方按日折算、於車款中多退少補。",
+    "faqProRata": "天數與進位規則：平年分母為 365 天，閏年（如 2028、2032 年）為 366 天。牌照稅與養管費分別依買方天數比例四捨五入至整數元，賣方以「全年 − 買方」計算，保證雙方相加等於全年稅額。",
+    "faqEv": "純電動車優惠：完全以電能為動力之汽機車免徵使用牌照稅已延長至民國 119 年（2030/12/31），且目前免徵燃料費；勾選模擬可查看對應馬力級距之法定原額。",
+    "faqPrivacy": "本機零上傳：所有試算 100% 在本機離線完成，不傳送車籍或金額資料；下載離線版 HTML 斷網亦可直接使用。",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "shareSummaryHeader": "台灣車輛過戶稅費按日折算明細",
+    "shareVehicleLine": "車種規格：{vehicle}｜{power}｜{spec}（{tier}）",
+    "shareDateLine": "過戶日期：{date}（{yearType} {totalDays} 天｜{rule}）",
+    "shareAnnualLine": "全年稅費：NT$ {annual}（牌照稅 {license} + 養管費 {fuel}）",
+    "shareBuyerLine": "買方應負擔（{buyerDays} 天）：NT$ {buyer}（牌照 {bLicense} + 養管 {bFuel}）",
+    "shareSellerLine": "賣方應負擔（{sellerDays} 天）：NT$ {seller}（牌照 {sLicense} + 養管 {sFuel}）"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hans')) return;
+    if (parts.includes('hant') || parts.some(part => ['tw', 'hk', 'mo'].includes(part))) return 'zh-TW';
+    return;
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const langStorageKey = 'tw-car-tax.language';
+const stateStorageKey = 'tw-car-tax.state.v1';
+
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+let toastTimer = 0;
+
+function hideToast() {
+  if (!toast) return;
+  toast.classList.remove('show', 'interactive');
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+}
+
+function showToast(message, durationMs = 1800, undoLabel = '', onUndo = null) {
+  if (!toast) return;
+  clearTimeout(toastTimer);
+  toast.replaceChildren();
+  const msgSpan = document.createElement('span');
+  msgSpan.textContent = String(message ?? '');
+  toast.append(msgSpan);
+
+  if (undoLabel && typeof onUndo === 'function') {
+    const undoBtn = document.createElement('button');
+    undoBtn.type = 'button';
+    undoBtn.className = 'toast-undo';
+    undoBtn.textContent = undoLabel;
+    undoBtn.onclick = () => {
+      clearTimeout(toastTimer);
+      hideToast();
+      onUndo();
+    };
+    toast.append(undoBtn);
+    toast.classList.add('interactive');
+  } else {
+    toast.classList.remove('interactive');
+  }
+
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(hideToast, durationMs);
+}
+
+// --- Statutory Taiwan Vehicle Tax Tables (MOF & MOTC Highway Bureau) ---
+const CAR_LICENSE_CC = [
+  [500, 1620, '≤ 500 c.c.'],
+  [600, 2160, '501 – 600 c.c.'],
+  [1200, 4320, '601 – 1,200 c.c.'],
+  [1800, 7120, '1,201 – 1,800 c.c.'],
+  [2400, 11230, '1,801 – 2,400 c.c.'],
+  [3000, 15210, '2,401 – 3,000 c.c.'],
+  [4200, 28220, '3,001 – 4,200 c.c.'],
+  [5400, 46170, '4,201 – 5,400 c.c.'],
+  [6600, 69690, '5,401 – 6,600 c.c.'],
+  [7800, 117000, '6,601 – 7,800 c.c.'],
+  [Infinity, 151200, '≥ 7,801 c.c.']
+];
+
+const CAR_FUEL_CC = [
+  [500, 2160, 1296, '≤ 500 c.c.'],
+  [600, 2880, 1728, '501 – 600 c.c.'],
+  [1200, 4320, 2592, '601 – 1,200 c.c.'],
+  [1800, 4800, 2880, '1,201 – 1,800 c.c.'],
+  [2400, 6180, 3708, '1,801 – 2,400 c.c.'],
+  [3000, 7200, 4320, '2,401 – 3,000 c.c.'],
+  [3600, 8640, 5184, '3,001 – 3,600 c.c.'],
+  [4200, 9810, 5886, '3,601 – 4,200 c.c.'],
+  [4800, 11220, 6732, '4,201 – 4,800 c.c.'],
+  [5400, 12180, 7308, '4,801 – 5,400 c.c.'],
+  [6000, 13080, 7848, '5,401 – 6,000 c.c.'],
+  [6600, 13950, 8370, '6,001 – 6,600 c.c.'],
+  [7200, 14910, 8946, '6,601 – 7,200 c.c.'],
+  [Infinity, 15720, 9432, '≥ 7,201 c.c.']
+];
+
+const MOTO_LICENSE_CC = [
+  [150, 0, '≤ 150 c.c.'],
+  [250, 800, '151 – 250 c.c.'],
+  [500, 1620, '251 – 500 c.c.'],
+  [600, 2160, '501 – 600 c.c.'],
+  [1200, 4320, '601 – 1,200 c.c.'],
+  [1800, 7120, '1,201 – 1,800 c.c.'],
+  [Infinity, 11230, '≥ 1,801 c.c.']
+];
+
+const MOTO_FUEL_CC = [
+  [50, 300, '≤ 50 c.c.'],
+  [125, 450, '51 – 125 c.c.'],
+  [250, 600, '126 – 250 c.c.'],
+  [500, 900, '251 – 500 c.c.'],
+  [600, 1200, '501 – 600 c.c.'],
+  [1200, 1800, '601 – 1,200 c.c.'],
+  [Infinity, 2010, '≥ 1,201 c.c.']
+];
+
+const TRUCK_LICENSE_CC = [
+  [500, 900, '≤ 500 c.c.'],
+  [600, 1080, '501 – 600 c.c.'],
+  [1200, 1800, '601 – 1,200 c.c.'],
+  [1800, 2700, '1,201 – 1,800 c.c.'],
+  [2400, 3600, '1,801 – 2,400 c.c.'],
+  [3000, 4500, '2,401 – 3,000 c.c.'],
+  [3600, 5400, '3,001 – 3,600 c.c.'],
+  [4200, 6300, '3,601 – 4,200 c.c.'],
+  [4800, 7200, '4,201 – 4,800 c.c.'],
+  [5400, 8100, '4,801 – 5,400 c.c.'],
+  [6000, 9000, '5,401 – 6,000 c.c.'],
+  [6600, 9900, '6,001 – 6,600 c.c.'],
+  [7200, 10800, '6,601 – 7,200 c.c.'],
+  [7800, 11700, '7,201 – 7,800 c.c.'],
+  [8400, 12600, '7,801 – 8,400 c.c.'],
+  [9000, 13500, '8,401 – 9,000 c.c.'],
+  [9600, 14400, '9,001 – 9,600 c.c.'],
+  [10200, 15300, '9,601 – 10,200 c.c.'],
+  [Infinity, 16200, '≥ 10,201 c.c.']
+];
+
+const TRUCK_FUEL_CC = [
+  [500, 2160, 1296, '≤ 500 c.c.'],
+  [600, 2880, 1728, '501 – 600 c.c.'],
+  [1200, 4320, 2592, '601 – 1,200 c.c.'],
+  [1800, 4800, 2880, '1,201 – 1,800 c.c.'],
+  [2400, 7710, 4626, '1,801 – 2,400 c.c.'],
+  [3000, 9900, 5940, '2,401 – 3,000 c.c.'],
+  [3600, 11880, 7128, '3,001 – 3,600 c.c.'],
+  [4200, 13500, 8100, '3,601 – 4,200 c.c.'],
+  [4800, 15420, 9252, '4,201 – 4,800 c.c.'],
+  [5400, 16740, 10044, '4,801 – 5,400 c.c.'],
+  [6000, 18000, 10800, '5,401 – 6,000 c.c.'],
+  [6600, 19170, 11502, '6,001 – 6,600 c.c.'],
+  [7200, 20490, 12294, '6,601 – 7,200 c.c.'],
+  [Infinity, 25530, 15318, '≥ 7,201 c.c.']
+];
+
+const EV_CAR_LICENSE = [
+  [38, 38.6, 1620, '≤ 38 HP / 38.6 PS'],
+  [56, 56.8, 2160, '38.1–56 HP / 38.7–56.8 PS'],
+  [83, 84.2, 4320, '56.1–83 HP / 56.9–84.2 PS'],
+  [182, 184.7, 7120, '83.1–182 HP / 84.3–184.7 PS'],
+  [262, 265.9, 11230, '182.1–262 HP / 184.8–265.9 PS'],
+  [322, 326.8, 15210, '262.1–322 HP / 266.0–326.8 PS'],
+  [414, 420.2, 28220, '322.1–414 HP / 326.9–420.2 PS'],
+  [469, 476.0, 46170, '414.1–469 HP / 420.3–476.0 PS'],
+  [509, 516.6, 69690, '469.1–509 HP / 476.1–516.6 PS'],
+  [Infinity, Infinity, 117000, '≥ 509.1 HP / 516.7 PS']
+];
+
+const EV_MOTO_LICENSE = [
+  [20.19, 21.54, 0, '≤ 20.19 HP / 21.54 PS'],
+  [40.03, 42.71, 800, '20.20–40.03 HP / 21.55–42.71 PS'],
+  [50.07, 53.43, 1620, '40.04–50.07 HP / 42.72–53.43 PS'],
+  [58.79, 62.73, 2160, '50.08–58.79 HP / 53.44–62.73 PS'],
+  [114.11, 121.76, 4320, '58.80–114.11 HP / 62.74–121.76 PS'],
+  [Infinity, Infinity, 7120, '≥ 114.12 HP / 121.77 PS']
+];
+
+const EV_TRUCK_LICENSE = [
+  [138, 140.1, 4500, '≤ 138 HP / 140.1 PS'],
+  [200, 203.0, 6300, '138.1–200 HP / 140.2–203.0 PS'],
+  [247, 250.7, 8100, '200.1–247 HP / 203.1–250.7 PS'],
+  [286, 290.3, 9900, '247.1–286 HP / 250.8–290.3 PS'],
+  [336, 341.0, 11700, '286.1–336 HP / 290.4–341.0 PS'],
+  [361, 366.4, 13500, '336.1–361 HP / 341.1–366.4 PS'],
+  [Infinity, Infinity, 15300, '≥ 361.1 HP / 366.5 PS']
+];
+
+const PRESETS = {
+  car: {
+    ice: [1200, 1500, 1800, 2000, 2400, 3000],
+    ev: [180, 204, 283, 450]
+  },
+  moto: {
+    ice: [125, 150, 250, 300, 550, 900],
+    ev: [10, 25, 45]
+  },
+  truck: {
+    ice: [1500, 1800, 2400, 2800],
+    ev: [138, 180, 220]
+  }
+};
+
+function todayISO() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function defaultState() {
+  return {
+    schemaVersion: 1,
+    type: 'car',
+    fuel: 'gasoline',
+    spec: 1800,
+    evUnit: 'hp',
+    evSimulate: false,
+    date: todayISO(),
+    rule: 'buyer'
+  };
+}
+
+function parseHashParams() {
+  const raw = location.hash ? location.hash.slice(1) : '';
+  if (!raw) return null;
+  const p = new URLSearchParams(raw);
+  const patch = {};
+  const t = p.get('type');
+  if (t === 'car' || t === 'moto' || t === 'truck') patch.type = t;
+  const f = p.get('fuel');
+  if (f === 'gasoline' || f === 'diesel' || f === 'ev') patch.fuel = f;
+  const s = Number(p.get('spec'));
+  if (Number.isFinite(s) && s > 0 && s <= 50000) patch.spec = s;
+  const u = p.get('unit');
+  if (u === 'hp' || u === 'ps') patch.evUnit = u;
+  const d = p.get('date');
+  if (d && /^\d{4}-\d{2}-\d{2}$/.test(d) && parseISODate(d)) patch.date = d;
+  const r = p.get('rule');
+  if (r === 'buyer' || r === 'seller') patch.rule = r;
+  const evs = p.get('evsim');
+  if (evs === '1' || evs === '0') patch.evSimulate = evs === '1';
+  return Object.keys(patch).length ? patch : null;
+}
+
+function loadState() {
+  const base = defaultState();
+  try {
+    const saved = localStorage.getItem('archive:tw-car-tax:v002:' + stateStorageKey);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && typeof parsed === 'object') {
+        if (parsed.type === 'car' || parsed.type === 'moto' || parsed.type === 'truck') base.type = parsed.type;
+        if (parsed.fuel === 'gasoline' || parsed.fuel === 'diesel' || parsed.fuel === 'ev') base.fuel = parsed.fuel;
+        if (Number.isFinite(Number(parsed.spec)) && Number(parsed.spec) > 0) base.spec = Number(parsed.spec);
+        if (parsed.evUnit === 'hp' || parsed.evUnit === 'ps') base.evUnit = parsed.evUnit;
+        if (typeof parsed.evSimulate === 'boolean') base.evSimulate = parsed.evSimulate;
+        if (typeof parsed.date === 'string' && parseISODate(parsed.date)) base.date = parsed.date;
+        if (parsed.rule === 'buyer' || parsed.rule === 'seller') base.rule = parsed.rule;
+      }
+    }
+  } catch {}
+  const fromHash = parseHashParams();
+  if (fromHash) Object.assign(base, fromHash);
+  if (base.type === 'moto' && base.fuel === 'diesel') base.fuel = 'gasoline';
+  return base;
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:tw-car-tax:v002:' + stateStorageKey, JSON.stringify(state));
+  } catch {}
+}
+
+function isLeapYear(year) {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+function parseISODate(iso) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  const [y, m, d] = iso.split('-').map(Number);
+  if (y < 1900 || y > 2100) return null;
+  const utc = Date.UTC(y, m - 1, d);
+  const dt = new Date(utc);
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+  return { year: y, month: m, day: d, utc };
+}
+
+function lookupTier(table, value) {
+  for (const row of table) {
+    if (value <= row[0]) return row;
+  }
+  return table[table.length - 1];
+}
+
+function lookupEvTier(table, value, unit) {
+  const idx = unit === 'ps' ? 1 : 0;
+  for (const row of table) {
+    if (value <= row[idx]) return row;
+  }
+  return table[table.length - 1];
+}
+
+function computeTaxes(s) {
+  const spec = Number(s.spec);
+  if (!Number.isFinite(spec) || spec <= 0) {
+    return { valid: false, annualLicense: 0, annualFuel: 0, statutoryLicense: 0, tierLabel: '' };
+  }
+  if (s.fuel === 'ev') {
+    const evTable = s.type === 'car' ? EV_CAR_LICENSE : s.type === 'moto' ? EV_MOTO_LICENSE : EV_TRUCK_LICENSE;
+    const row = lookupEvTier(evTable, spec, s.evUnit);
+    const statutoryLicense = row[2];
+    const annualLicense = s.evSimulate ? statutoryLicense : 0;
+    return {
+      valid: true,
+      annualLicense,
+      annualFuel: 0,
+      statutoryLicense,
+      tierLabel: row[3]
+    };
+  }
+  if (s.type === 'moto') {
+    const lic = lookupTier(MOTO_LICENSE_CC, spec);
+    const fuel = lookupTier(MOTO_FUEL_CC, spec);
+    return {
+      valid: true,
+      annualLicense: lic[1],
+      annualFuel: fuel[1],
+      statutoryLicense: lic[1],
+      tierLabel: lic[2]
+    };
+  }
+  if (s.type === 'truck') {
+    const lic = lookupTier(TRUCK_LICENSE_CC, spec);
+    const fuel = lookupTier(TRUCK_FUEL_CC, spec);
+    const fuelFee = s.fuel === 'diesel' ? fuel[2] : fuel[1];
+    return {
+      valid: true,
+      annualLicense: lic[1],
+      annualFuel: fuelFee,
+      statutoryLicense: lic[1],
+      tierLabel: lic[2]
+    };
+  }
+  const lic = lookupTier(CAR_LICENSE_CC, spec);
+  const fuel = lookupTier(CAR_FUEL_CC, spec);
+  const fuelFee = s.fuel === 'diesel' ? fuel[2] : fuel[1];
+  return {
+    valid: true,
+    annualLicense: lic[1],
+    annualFuel: fuelFee,
+    statutoryLicense: lic[1],
+    tierLabel: lic[2]
+  };
+}
+
+function computeSplit(s) {
+  const taxes = computeTaxes(s);
+  const parsedDate = parseISODate(s.date) || parseISODate(todayISO());
+  const totalDays = isLeapYear(parsedDate.year) ? 366 : 365;
+  const jan1 = Date.UTC(parsedDate.year, 0, 1);
+  const dayIndex = Math.round((parsedDate.utc - jan1) / 86400000);
+  const sellerDays = s.rule === 'seller' ? dayIndex + 1 : dayIndex;
+  const buyerDays = totalDays - sellerDays;
+
+  const buyerLicense = Math.round(taxes.annualLicense * buyerDays / totalDays);
+  const sellerLicense = taxes.annualLicense - buyerLicense;
+  const buyerFuel = Math.round(taxes.annualFuel * buyerDays / totalDays);
+  const sellerFuel = taxes.annualFuel - buyerFuel;
+
+  const annualTotal = taxes.annualLicense + taxes.annualFuel;
+  const buyerTotal = buyerLicense + buyerFuel;
+  const sellerTotal = sellerLicense + sellerFuel;
+
+  return {
+    ...taxes,
+    year: parsedDate.year,
+    leap: totalDays === 366,
+    totalDays,
+    sellerDays,
+    buyerDays,
+    buyerLicense,
+    sellerLicense,
+    buyerFuel,
+    sellerFuel,
+    annualTotal,
+    buyerTotal,
+    sellerTotal
+  };
+}
+
+const fmtInt = n => Number(n).toLocaleString('en-US');
+const fmtMoney = n => 'NT$ ' + fmtInt(n);
+const fmtTpl = (tpl, vars) => String(tpl).replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
+
+let state = loadState();
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:tw-car-tax:v002:' + langStorageKey)); } catch {}
+
+el('version').textContent = RELEASE + ' · Beta';
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLangCode() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function renderPresets() {
+  const container = el('presetChips');
+  const list = state.fuel === 'ev' ? PRESETS[state.type].ev : PRESETS[state.type].ice;
+  const unit = state.fuel === 'ev'
+    ? (state.evUnit === 'ps' ? 'PS' : 'HP')
+    : 'cc';
+  container.replaceChildren();
+  for (const val of list) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip-btn' + (Number(state.spec) === val ? ' active' : '');
+    btn.textContent = `${fmtInt(val)} ${unit}`;
+    btn.onclick = () => {
+      state.spec = val;
+      el('specInput').value = String(val);
+      saveState();
+      render();
+    };
+    container.append(btn);
+  }
+}
+
+function render() {
+  const code = currentLangCode();
+  const t = messages[code];
+
+  // Sync segmented buttons
+  for (const btn of document.querySelectorAll('[data-type]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.type === state.type));
+  }
+  for (const btn of document.querySelectorAll('[data-fuel]')) {
+    const isMotoDiesel = state.type === 'moto' && btn.dataset.fuel === 'diesel';
+    btn.disabled = isMotoDiesel;
+    btn.setAttribute('aria-pressed', String(btn.dataset.fuel === state.fuel));
+  }
+  for (const btn of document.querySelectorAll('[data-unit]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.unit === state.evUnit));
+  }
+  for (const btn of document.querySelectorAll('[data-rule]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.rule === state.rule));
+  }
+
+  const isEv = state.fuel === 'ev';
+  el('specLabel').dataset.text = isEv ? 'specLabelHp' : 'specLabelCc';
+  el('specLabel').textContent = isEv ? t.specLabelHp : t.specLabelCc;
+  el('evUnitGroup').hidden = !isEv;
+  el('evSimWrap').hidden = !isEv;
+  el('evSimulate').checked = Boolean(state.evSimulate);
+  el('specUnitText').textContent = isEv ? (state.evUnit === 'ps' ? t.unitPs : t.unitHp) : t.unitCc;
+
+  if (document.activeElement !== el('specInput')) {
+    el('specInput').value = Number.isFinite(state.spec) && state.spec > 0 ? String(state.spec) : '';
+  }
+  el('transferDate').value = state.date;
+  el('ruleHint').textContent = state.rule === 'seller' ? t.ruleHintSeller : t.ruleHintBuyer;
+
+  renderPresets();
+
+  const res = computeSplit(state);
+  const tierEl = el('tierBadge');
+  if (res.valid) {
+    tierEl.classList.remove('invalid');
+    tierEl.textContent = fmtTpl(t.tierMatched, { tier: res.tierLabel });
+  } else {
+    tierEl.classList.add('invalid');
+    tierEl.textContent = t.tierInvalid;
+  }
+
+  const evBanner = el('evBanner');
+  evBanner.hidden = !isEv;
+  if (isEv) {
+    el('evExemptText').textContent = t.evExemptBadge;
+    el('evRefText').textContent = fmtTpl(t.evRefNote, { amount: fmtInt(res.statutoryLicense) });
+  }
+
+  el('yearMeta').textContent = fmtTpl(t.yearInfo, {
+    year: res.year,
+    yearType: res.leap ? t.yearLeap : t.yearCommon,
+    totalDays: res.totalDays,
+    sellerDays: res.sellerDays,
+    buyerDays: res.buyerDays
+  });
+
+  el('buyerDaysTag').textContent = fmtTpl(t.daysFraction, { days: res.buyerDays, total: res.totalDays });
+  el('sellerDaysTag').textContent = fmtTpl(t.daysFraction, { days: res.sellerDays, total: res.totalDays });
+
+  el('buyerTotalOut').textContent = fmtMoney(res.buyerTotal);
+  el('sellerTotalOut').textContent = fmtMoney(res.sellerTotal);
+
+  el('annualLicenseCell').textContent = fmtInt(res.annualLicense);
+  el('sellerLicenseCell').textContent = fmtInt(res.sellerLicense);
+  el('buyerLicenseCell').textContent = fmtInt(res.buyerLicense);
+
+  el('annualFuelCell').textContent = fmtInt(res.annualFuel);
+  el('sellerFuelCell').textContent = fmtInt(res.sellerFuel);
+  el('buyerFuelCell').textContent = fmtInt(res.buyerFuel);
+
+  el('annualTotalCell').textContent = fmtMoney(res.annualTotal);
+  el('sellerTotalCell').textContent = fmtMoney(res.sellerTotal);
+  el('buyerTotalCell').textContent = fmtMoney(res.buyerTotal);
+
+  const daily = (res.annualTotal / res.totalDays).toFixed(1);
+  el('dailyRateNote').textContent = fmtTpl(t.dailyRateNote, { daily });
+}
+
+function buildShareHash() {
+  const p = new URLSearchParams({
+    type: state.type,
+    fuel: state.fuel,
+    spec: String(state.spec),
+    date: state.date,
+    rule: state.rule
+  });
+  if (state.fuel === 'ev') {
+    p.set('unit', state.evUnit);
+    if (state.evSimulate) p.set('evsim', '1');
+  }
+  return '#' + p.toString();
+}
+
+function buildShareSummary() {
+  const t = messages[currentLangCode()];
+  const res = computeSplit(state);
+  const typeMap = { car: t.typeCar, moto: t.typeMoto, truck: t.typeTruck };
+  const fuelMap = { gasoline: t.fuelGasoline, diesel: t.fuelDiesel, ev: t.fuelEv };
+  const unit = state.fuel === 'ev' ? (state.evUnit === 'ps' ? t.unitPs : t.unitHp) : t.unitCc;
+  const lines = [
+    t.shareSummaryHeader,
+    fmtTpl(t.shareVehicleLine, {
+      vehicle: typeMap[state.type],
+      power: fuelMap[state.fuel],
+      spec: `${state.spec} ${unit}`,
+      tier: res.tierLabel || '-'
+    }),
+    fmtTpl(t.shareDateLine, {
+      date: state.date,
+      yearType: res.leap ? t.yearLeap : t.yearCommon,
+      totalDays: res.totalDays,
+      rule: state.rule === 'seller' ? t.ruleSeller : t.ruleBuyer
+    }),
+    fmtTpl(t.shareAnnualLine, {
+      annual: fmtInt(res.annualTotal),
+      license: fmtInt(res.annualLicense),
+      fuel: fmtInt(res.annualFuel)
+    }),
+    fmtTpl(t.shareBuyerLine, {
+      buyerDays: res.buyerDays,
+      buyer: fmtInt(res.buyerTotal),
+      bLicense: fmtInt(res.buyerLicense),
+      bFuel: fmtInt(res.buyerFuel)
+    }),
+    fmtTpl(t.shareSellerLine, {
+      sellerDays: res.sellerDays,
+      seller: fmtInt(res.sellerTotal),
+      sLicense: fmtInt(res.sellerLicense),
+      sFuel: fmtInt(res.sellerFuel)
+    })
+  ];
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    const shareUrl = location.origin + location.pathname + buildShareHash();
+    lines.push(shareUrl);
+  }
+  return lines.join('\n');
+}
+
+async function copyText(text) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {}
+  }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.append(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function translate() {
+  const code = currentLangCode();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.title = t.docTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+  if (el('moreApps')) el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'tw-car-tax', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+// --- Event wiring ---
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:tw-car-tax:v002:' + langStorageKey, choice);
+    else localStorage.removeItem('archive:tw-car-tax:v002:' + langStorageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => {
+  if (!choice) translate();
+});
+
+el('help').onclick = () => dialog.showModal();
+el('close').onclick = () => dialog.close();
+
+for (const btn of document.querySelectorAll('[data-type]')) {
+  btn.onclick = () => {
+    const nextType = btn.dataset.type;
+    if (state.type === nextType) return;
+    state.type = nextType;
+    if (nextType === 'moto' && state.fuel === 'diesel') state.fuel = 'gasoline';
+    // Adjust default spec smoothly when switching vehicle category
+    if (state.fuel === 'ev') {
+      state.spec = PRESETS[nextType].ev[nextType === 'moto' ? 1 : 0];
+    } else {
+      state.spec = nextType === 'moto' ? 125 : nextType === 'truck' ? 1500 : 1800;
+    }
+    el('specInput').value = String(state.spec);
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-fuel]')) {
+  btn.onclick = () => {
+    const nextFuel = btn.dataset.fuel;
+    if (btn.disabled || state.fuel === nextFuel) return;
+    const wasEv = state.fuel === 'ev';
+    const nowEv = nextFuel === 'ev';
+    state.fuel = nextFuel;
+    if (wasEv !== nowEv) {
+      state.spec = nowEv
+        ? PRESETS[state.type].ev[state.type === 'moto' ? 1 : 0]
+        : (state.type === 'moto' ? 125 : state.type === 'truck' ? 1500 : 1800);
+      el('specInput').value = String(state.spec);
+    }
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-unit]')) {
+  btn.onclick = () => {
+    const nextUnit = btn.dataset.unit;
+    if (state.evUnit === nextUnit) return;
+    if (Number.isFinite(state.spec) && state.spec > 0) {
+      state.spec = nextUnit === 'ps'
+        ? Math.round(state.spec * 1.01387 * 10) / 10
+        : Math.round((state.spec / 1.01387) * 10) / 10;
+      el('specInput').value = String(state.spec);
+    }
+    state.evUnit = nextUnit;
+    saveState();
+    render();
+  };
+}
+
+el('specInput').addEventListener('input', () => {
+  const val = Number(el('specInput').value);
+  state.spec = Number.isFinite(val) && val > 0 ? val : 0;
+  saveState();
+  render();
+});
+
+el('evSimulate').addEventListener('change', () => {
+  state.evSimulate = el('evSimulate').checked;
+  saveState();
+  render();
+});
+
+el('transferDate').addEventListener('change', () => {
+  const v = el('transferDate').value;
+  if (parseISODate(v)) {
+    state.date = v;
+    saveState();
+    render();
+  }
+});
+
+el('todayBtn').onclick = () => {
+  state.date = todayISO();
+  el('transferDate').value = state.date;
+  saveState();
+  render();
+};
+
+for (const btn of document.querySelectorAll('[data-rule]')) {
+  btn.onclick = () => {
+    const nextRule = btn.dataset.rule;
+    if (state.rule === nextRule) return;
+    state.rule = nextRule;
+    saveState();
+    render();
+  };
+}
+
+el('copyResult').onclick = async () => {
+  const t = messages[currentLangCode()];
+  const text = buildShareSummary();
+  const ok = await copyText(text);
+  showToast(ok ? t.copiedToast : t.copyFailedToast);
+};
+
+el('shareResult').onclick = async () => {
+  const t = messages[currentLangCode()];
+  const summary = buildShareSummary();
+  if (navigator.share) {
+    try {
+      const shareData = { title: t.docTitle, text: summary };
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        shareData.url = location.origin + location.pathname + buildShareHash();
+      }
+      await navigator.share(shareData);
+      showToast(t.sharedToast);
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  const ok = await copyText(summary);
+  showToast(ok ? t.copiedToast : t.copyFailedToast);
+};
+
+el('resetDefaults').onclick = () => {
+  const t = messages[currentLangCode()];
+  const prev = { ...state };
+  state = defaultState();
+  el('specInput').value = String(state.spec);
+  saveState();
+  render();
+  showToast(t.resetToast, 4000, t.undoBtn, () => {
+    state = prev;
+    el('specInput').value = String(state.spec);
+    saveState();
+    render();
+  });
+};
+
+window.addEventListener('hashchange', () => {
+  const fromHash = parseHashParams();
+  if (fromHash) {
+    state = { ...state, ...fromHash };
+    if (state.type === 'moto' && state.fuel === 'diesel') state.fuel = 'gasoline';
+    el('specInput').value = String(state.spec);
+    saveState();
+    render();
+  }
+});
+
+// Keyboard shortcuts: '?' opens Help when not typing in an input; 'Esc' closes dialog.
+document.addEventListener('keydown', event => {
+  const tag = document.activeElement?.tagName;
+  const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  if (event.key === '?' && !typing && !dialog.open) {
+    event.preventDefault();
+    dialog.showModal();
+  }
+});
+
+// Global error fallback (never leave user on a silent broken screen)
+window.addEventListener('error', () => {
+  showToast('Unexpected error — reload or reset if needed.', 3000);
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error — reload or reset if needed.', 3000);
+});
+
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'tw-car-tax-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
