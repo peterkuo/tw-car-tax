@@ -98,7 +98,8 @@ const messages = {
     "shareDateLine": "Transfer: {date} ({yearType} {totalDays}d · {rule})",
     "shareAnnualLine": "Annual: NT$ {annual} (License {license} + Fuel {fuel})",
     "shareBuyerLine": "Buyer ({buyerDays}d): NT$ {buyer} (License {bLicense} + Fuel {bFuel})",
-    "shareSellerLine": "Seller ({sellerDays}d): NT$ {seller} (License {sLicense} + Fuel {sFuel})"
+    "shareSellerLine": "Seller ({sellerDays}d): NT$ {seller} (License {sLicense} + Fuel {sFuel})",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -196,7 +197,8 @@ const messages = {
     "shareDateLine": "過戶日期：{date}（{yearType} {totalDays} 天｜{rule}）",
     "shareAnnualLine": "全年稅費：NT$ {annual}（牌照稅 {license} + 養管費 {fuel}）",
     "shareBuyerLine": "買方應負擔（{buyerDays} 天）：NT$ {buyer}（牌照 {bLicense} + 養管 {bFuel}）",
-    "shareSellerLine": "賣方應負擔（{sellerDays} 天）：NT$ {seller}（牌照 {sLicense} + 養管 {sFuel}）"
+    "shareSellerLine": "賣方應負擔（{sellerDays} 天）：NT$ {seller}（牌照 {sLicense} + 養管 {sFuel}）",
+    "shareApp": "分享這個 App"
   }
 };
 
