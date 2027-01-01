@@ -65,3 +65,31 @@ node tools/preview.mjs
 - **公關佇列**：已透過 `publish-app.mjs tw-car-tax --sync --queue` 投遞至 `webApps` 待合批收錄。
 
 - 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
+
+- 2026-12-29 v003 本機候選修正 TW-CAR-TAX-P2-001 排氣量無效時撤下過戶試算；T3 wave5 處理既有靜態警告。2027-01-01 遠端 `origin/main` 已先行發布 `0102a43`（`#helpShareApp`）與 `e626a95`（`release: v003`、`history/v002.html`）。
+
+## A 軌 `calculator-kit` 同位取代紀錄（`v004`，2027-01-01）
+
+- **基底整合**：已合併遠端 `origin/main`（`0102a43` `?` 彈窗「分享這個 App」`#helpShareApp`、`e626a95` `release: v003` 與 `history/v002.html`）及本機 `414be1a`（R0-VERIFIED `docs/LAW-SPEC.md`），並完整承接本機 T3 wave5（`data-region="TW"`、`#lawReview`、網格 CSS 防護與無效排氣量撤回機制），正式進版 **`v004`**。
+- **Parity Matrix（零功能閹割）**：
+  - `TW-CAR-01` 車種（自用小客車／機車重機／自用貨車）：`preserved`
+  - `TW-CAR-02` 動力類型（汽油／柴油〔機車停用並正規化〕／純電 EV）：`preserved`
+  - `TW-CAR-03` 財政部《使用牌照稅法》第 6 條附表一至六稅額級距：`preserved`
+  - `TW-CAR-04` 交通部公路局公路養管費（原燃料費）汽／柴油級距：`preserved`（自用貨車 `> 7,200 c.c.` 沿用舊版 `≥ 7,201 c.c.` 單一級距，已列 `LAW_META.exclusions` 待官方附表覆核）
+  - `TW-CAR-05` 純電 EV 免徵至 `2030-12-31`、HP↔PS 換算（`×1.01387`）與法定馬力模擬：`preserved`
+  - `TW-CAR-06` UTC 精確日數（平年 365／閏年 366）、過戶日歸買方／賣方、分項 `HALF_UP` 零尾差：`preserved`
+  - `TW-CAR-07` 快捷膠囊、`Today`、`tierBadge`：`preserved`
+  - `TW-CAR-08` 無效排氣量／馬力與超窗日期撤回計算結果：`improved`（保留 `.result-card` 與 `#resetDefaults` 可復原，停用複製與分享，消除重複紅字提示）
+  - `TW-CAR-09` `LAW_META` 與 `#lawReview` 黃條（`CalculatorKit.checkLawReviewDue`）：`improved`（對齊 `docs/LAW-SPEC.md` `reviewDue: "2027-01-15"`、`timeZone: "Asia/Taipei"`）
+  - `TW-CAR-10` `tw-car-tax.state.v1` 儲存鍵無損延續與 `#` 參數連結（相容 `unit`/`evsim` 與 `evUnit`/`evSimulate`）：`preserved`
+  - `TW-CAR-11` 複製明細、分享連結、重設含 Top-Layer Undo Toast：`preserved`
+  - `TW-CAR-12` `origin/main` `v003` `#helpShareApp`、`#language`、`#versions`、`#offline`、`#feedback`、`#moreApps`：`preserved`
+  - `TW-CAR-13` `data-region="TW"`、`zh-TW`/`en` 回退、T3 wave5 CSS 防護與手機合計欄單行修正：`improved`
+  - `TW-CAR-14` `ruleSets` 嚴格期間窗 `2026-01-01` 至 `2030-12-31`（超窗回傳 `notApplicable` 撤回結果，避免誤套舊法／免稅期）：`improved`
+- **產出與驗收證據**：
+  - 編譯 16 份單倉獨立產物（`calc-kit.js`、`calc-descriptor.js`、`tools/calculator-kit/*`、`tools/oracles/index.json`、`tools/batch-profile.json`、`tools/batch-probes.mjs`），`sw.js` 納入快取、`offline.html` 重建一致。
+  - **三方對拍**：`1,928 / 1,928` 一致、獨立 Oracle `10 / 10` 全過、性質不變量 `3,856 / 3,856` 全過、`0 regression / 0 bothWrong / 0 unresolved / 0 invariantFailure`；雙向回退演練（`v1 → v2 → 編輯 → 回退 v1 → 再編 → 再升 v2`）與損毀 `v2` 保護通過；突變測試 `8 / 8` 攔截。
+  - **`node --test tools/verify.mjs`**：`20 / 20` 通過。
+  - **`verify-calc-app.mjs tw-car-tax --require-law-spec --smoke`**：全綠（Oracle `10`、R230 `6`、`stability-lint --strict` `0 error / 0 warn`、`stability-smoke` `8/8 gates`）。
+  - **雙端截圖自評（評審團 2.1）**：**94.4 / 100**（`0 P0 / 0 P1`；桌機 `1280×800` 雙欄一屏無捲動 `scrollH=800`、`headerH=45`；手機 `390×844` `scrollW=390`、`headerH=44`、合計欄 `NT$ 11,920` 單行不折行；無效輸入狀態單一紅字提示且撤回數值；R203 最短路徑完整）。
+- **發布狀態**：已完成 `v004` 驗證、提交推送（`origin/main` 同步歸檔 `v003`）、`publish-app.mjs tw-car-tax --sync --queue` 投遞與鎖釋放。

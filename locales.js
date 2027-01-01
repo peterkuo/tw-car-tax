@@ -99,7 +99,11 @@ const messages = {
     "shareAnnualLine": "Annual: NT$ {annual} (License {license} + Fuel {fuel})",
     "shareBuyerLine": "Buyer ({buyerDays}d): NT$ {buyer} (License {bLicense} + Fuel {bFuel})",
     "shareSellerLine": "Seller ({sellerDays}d): NT$ {seller} (License {sLicense} + Fuel {sFuel})",
-    "shareApp": "Share this app"
+    "shareApp": "Share this app",
+    "sharedAppToast": "App link copied",
+    "lawReviewDue": "Reference rules are due for review. Check the latest MOF & MOTC guidance before relying on these results.",
+    "dateOutOfWindow": "Verified statutory rules cover 2026-01-01 to 2030-12-31. Choose a transfer date in this range.",
+    "entryInvalidSpec": "Enter a positive number up to 50,000 (max 2 decimals)."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -198,7 +202,11 @@ const messages = {
     "shareAnnualLine": "全年稅費：NT$ {annual}（牌照稅 {license} + 養管費 {fuel}）",
     "shareBuyerLine": "買方應負擔（{buyerDays} 天）：NT$ {buyer}（牌照 {bLicense} + 養管 {bFuel}）",
     "shareSellerLine": "賣方應負擔（{sellerDays} 天）：NT$ {seller}（牌照 {sLicense} + 養管 {sFuel}）",
-    "shareApp": "分享這個 App"
+    "shareApp": "分享這個 App",
+    "sharedAppToast": "已複製 App 連結",
+    "lawReviewDue": "參考法規已達複核日期，使用前請核對財政部與交通部最新公告。",
+    "dateOutOfWindow": "本版已核定法規期間為 2026-01-01 至 2030-12-31，請選擇此區間內之過戶日期。",
+    "entryInvalidSpec": "請輸入大於 0 且不超過 50,000 的數值（最多兩位小數）。"
   }
 };
 

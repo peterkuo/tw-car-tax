@@ -373,8 +373,13 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
 });
 
 test('Taiwan vehicle tax brackets and daily pro-ration accuracy', () => {
+  const req = createRequire(import.meta.url);
+  const CalculatorKit = req('../calc-kit.js');
+  const CalculatorDescriptor = req('../calc-descriptor.js');
   const pureCalcCode = read('app.js').split("const fmtInt =")[0];
   const sandbox = {
+    CalculatorKit,
+    CalculatorDescriptor,
     document: {
       getElementById: () => ({}),
       querySelector: () => ({})
@@ -383,13 +388,23 @@ test('Taiwan vehicle tax brackets and daily pro-ration accuracy', () => {
     localStorage: { getItem: () => null, setItem() {} },
     URLSearchParams
   };
-  runInNewContext(pureCalcCode + '\n;this.__taxApi = { computeSplit, computeTaxes, isLeapYear };', sandbox);
-  const { computeSplit, isLeapYear } = sandbox.__taxApi;
+  runInNewContext(pureCalcCode + '\n;this.__taxApi = { LAW_META, computeSplit, computeTaxes, isLeapYear, parseISODate };', sandbox);
+  const { LAW_META, computeSplit, isLeapYear } = sandbox.__taxApi;
 
+  assert.equal(LAW_META.region, 'TW');
+  assert.equal(LAW_META.reviewDue, CalculatorDescriptor.LAW_META.reviewDue);
+  assert.equal(LAW_META.effectiveFrom, CalculatorDescriptor.LAW_META.effectiveFrom);
+  assert.equal(LAW_META.taxYear, CalculatorDescriptor.LAW_META.taxYear);
   assert.equal(isLeapYear(2026), false);
   assert.equal(isLeapYear(2028), true);
   assert.equal(isLeapYear(2100), false);
   assert.equal(isLeapYear(2000), true);
+
+  // Invalid spec and out-of-window date must retract calculations
+  assert.equal(computeSplit({ type: 'car', fuel: 'gasoline', spec: '0', evUnit: 'hp', evSimulate: false, date: '2026-09-01', rule: 'buyer' }).valid, false);
+  assert.equal(computeSplit({ type: 'car', fuel: 'gasoline', spec: '-100', evUnit: 'hp', evSimulate: false, date: '2026-09-01', rule: 'buyer' }).valid, false);
+  assert.equal(computeSplit({ type: 'car', fuel: 'gasoline', spec: '1800', evUnit: 'hp', evSimulate: false, date: '2025-12-31', rule: 'buyer' }).valid, false);
+  assert.equal(computeSplit({ type: 'car', fuel: 'gasoline', spec: '1800', evUnit: 'hp', evSimulate: false, date: '2031-01-01', rule: 'buyer' }).valid, false);
 
   // 1800cc private car gasoline on 2026-09-01 (122 remaining days of 365)
   const car1800 = computeSplit({

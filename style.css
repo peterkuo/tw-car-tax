@@ -28,6 +28,7 @@
 
 [hidden] { display: none !important; }
 body {
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   min-height: 100vh;
@@ -38,6 +39,7 @@ body {
 }
 
 main {
+  grid-template-columns: minmax(0, 1fr);
   width: min(100%, 58rem);
   min-width: 0;
   display: grid;
@@ -153,6 +155,7 @@ button:disabled:active { filter: none; }
 }
 
 .workspace {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 14px;
   align-items: start;
@@ -160,12 +163,14 @@ button:disabled:active { filter: none; }
 
 @media (min-width: 820px) {
   .workspace {
+  grid-template-columns: minmax(0, 1fr);
     grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
     gap: 16px;
   }
 }
 
 .card {
+  grid-template-columns: minmax(0, 1fr);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -176,6 +181,7 @@ button:disabled:active { filter: none; }
 }
 
 .field-group {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 7px;
   min-width: 0;
@@ -286,6 +292,32 @@ button:disabled:active { filter: none; }
 .input-box:focus-within {
   outline: 3px solid #246454;
   outline-offset: 1px;
+}
+
+.input-box.invalid {
+  border-color: #8b3a2b;
+  background: #fdf5f3;
+}
+
+.invalid-hint {
+  color: #8b3a2b;
+  font-weight: 500;
+}
+
+.result-retracted .money-lg,
+.result-retracted .money-md {
+  color: var(--soft);
+}
+
+.help-share-row {
+  margin: 0 0 10px;
+}
+
+.help-share-app {
+  width: 100%;
+  background: var(--control-bg);
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .input-unit {
@@ -771,4 +803,16 @@ pre {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+@media (max-width: 600px) {
+  :root { --top-gap: 12px; }
+}
+
+#lawReview { padding: 8px 12px; color: #573700; background: #fff1c2; border-radius: 8px; overflow-wrap: anywhere; }
+
+@media (max-width: 420px) {
+  .breakdown-table { table-layout: fixed; font-size: .82rem; }
+  .breakdown-table th:first-child, .breakdown-table td:first-child { width: 32%; overflow-wrap: anywhere; }
+  .breakdown-table th.num, .breakdown-table td.num { width: 22.6%; white-space: nowrap; }
 }

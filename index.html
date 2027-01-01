@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-region="TW" lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -38,6 +40,7 @@
       </div>
       <button id="help" type="button" aria-label="Help & Settings" aria-haspopup="dialog">?</button>
     </header>
+    <aside id="lawReview" role="status" hidden></aside>
 
     <p class="subtitle" data-text="subtitle">Taiwan license tax &amp; fuel (highway) fee pro-ration for used vehicle transfers</p>
 
@@ -72,9 +75,10 @@
             </div>
           </div>
           <div class="input-box">
-            <input id="specInput" type="number" inputmode="decimal" min="1" step="any" value="1800" autocomplete="off">
+            <input id="specInput" type="number" inputmode="decimal" min="0.01" max="50000" step="any" value="1800" autocomplete="off">
             <span id="specUnitText" class="input-unit" dir="ltr">c.c.</span>
           </div>
+          <p id="entryHint" class="hint-text invalid-hint" role="alert" hidden></p>
           <div id="presetChips" class="chip-row" aria-label="Quick presets"></div>
           <p id="tierBadge" class="tier-badge"></p>
           <label id="evSimWrap" class="checkbox-row" hidden>

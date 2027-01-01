@@ -1,0 +1,530 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "tw-car-tax",
+  "cases": [
+    {
+      "id": "TW-CAR-LAW-01-GAS-1200CC",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "tw-vehicle-tax-2026-2030",
+      "evaluationDate": "2026-09-01",
+      "sourceRefs": [
+        "MOF-VehicleLicenseTaxAct-Art6-T1",
+        "MOTC-FuelFee-Table"
+      ],
+      "input": {
+        "type": "car",
+        "fuel": "gasoline",
+        "spec": "1200",
+        "evUnit": "hp",
+        "evSimulate": false,
+        "date": "2026-09-01",
+        "rule": "buyer"
+      },
+      "expected": {
+        "licenseTaxTwd": "4320",
+        "fuelFeeTwd": "4320",
+        "totalAnnualTwd": "8640",
+        "totalDays": "365",
+        "sellerDays": "243",
+        "buyerDays": "122",
+        "buyerLicense": "1444",
+        "sellerLicense": "2876",
+        "buyerFuel": "1444",
+        "sellerFuel": "2876",
+        "buyerTotal": "2888",
+        "sellerTotal": "5752"
+      },
+      "derivation": [
+        "LAW-SPEC Case 1: 601-1200cc private gasoline car -> license 4,320 + fuel 4,320 = 8,640 TWD/yr",
+        "2026 (365d), Sep 1 is day index 243 -> seller 243d, buyer 122d",
+        "buyerLicense = round_half_up(4320*122/365) = round(1443.945) = 1444; sellerLicense = 4320-1444 = 2876",
+        "buyerFuel = round_half_up(4320*122/365) = 1444; sellerFuel = 2876; buyerTotal = 2888; sellerTotal = 5752"
+      ]
+    },
+    {
+      "id": "TW-CAR-LAW-02-GAS-1500CC",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "tw-vehicle-tax-2026-2030",
+      "evaluationDate": "2026-09-01",
+      "sourceRefs": [
+        "MOF-VehicleLicenseTaxAct-Art6-T1",
+        "MOTC-FuelFee-Table"
+      ],
+      "input": {
+        "type": "car",
+        "fuel": "gasoline",
+        "spec": "1500",
+        "evUnit": "hp",
+        "evSimulate": false,
+        "date": "2026-09-01",
+        "rule": "buyer"
+      },
+      "expected": {
+        "licenseTaxTwd": "7120",
+        "fuelFeeTwd": "4800",
+        "totalAnnualTwd": "11920",
+        "buyerLicense": "2380",
+        "sellerLicense": "4740",
+        "buyerFuel": "1604",
+        "sellerFuel": "3196",
+        "buyerTotal": "3984",
+        "sellerTotal": "7936"
+      },
+      "derivation": [
+        "LAW-SPEC Case 2: 1201-1800cc private gasoline car -> license 7,120 + fuel 4,800 = 11,920 TWD/yr",
+        "buyerLicense = round_half_up(7120*122/365) = round(2379.836) = 2380; sellerLicense = 4740",
+        "buyerFuel = round_half_up(4800*122/365) = round(1604.384) = 1604; sellerFuel = 3196"
+      ]
+    },
+    {
+      "id": "TW-CAR-LAW-03-GAS-2000CC",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "tw-vehicle-tax-2026-2030",
+      "evaluationDate": "2026-09-01",
+      "sourceRefs": [
+        "MOF-VehicleLicenseTaxAct-Art6-T1",
+        "MOTC-FuelFee-Table"
+      ],
+      "input": {
+        "type": "car",
+        "fuel": "gasoline",
+        "spec": "2000",
+        "evUnit": "hp",
+        "evSimulate": false,
+        "date": "2026-09-01",
+        "rule": "buyer"
+      },
+      "expected": {
+        "licenseTaxTwd": "11230",
+        "fuelFeeTwd": "6180",
+        "totalAnnualTwd": "17410",
+        "buyerLicense": "3754",
+        "sellerLicense": "7476",
+        "buyerFuel": "2066",
+        "sellerFuel": "4114",
+        "buyerTotal": "5820",
+        "sellerTotal": "11590"
+      },
+      "derivation": [
+        "LAW-SPEC Case 3: 1801-2400cc private gasoline car -> license 11,230 + fuel 6,180 = 17,410 TWD/yr",
+        "buyerLicense = round_half_up(11230*122/365) = round(3753.589) = 3754; sellerLicense = 7476",
+        "buyerFuel = round_half_up(6180*122/365) = round(2065.644) = 2066; sellerFuel = 4114"
+      ]
+    },
+    {
+      "id": "TW-CAR-LAW-04-GAS-2500CC",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "tw-vehicle-tax-2026-2030",
+      "evaluationDate": "2026-09-01",
+      "sourceRefs": [
+        "MOF-VehicleLicenseTaxAct-Art6-T1",
+        "MOTC-FuelFee-Table"
+      ],
+      "input": {
+        "type": "car",
+        "fuel": "gasoline",
+        "spec": "2500",
+        "evUnit": "hp",
+        "evSimulate": false,
+        "date": "2026-09-01",
+        "rule": "buyer"
+      },
+      "expected": {
+        "licenseTaxTwd": "15210",
+        "fuelFeeTwd": "7200",
+        "totalAnnualTwd": "22410",
+        "buyerLicense": "5084",
+        "sellerLicense": "10126",
+        "buyerFuel": "2407",
+        "sellerFuel": "4793",
+        "buyerTotal": "7491",
+        "sellerTotal": "14919"
+      },
+      "derivation": [
+        "LAW-SPEC Case 4: 2401-3000cc private gasoline car -> license 15,210 + fuel 7,200 = 22,410 TWD/yr",
+        "buyerLicense = round_half_up(15210*122/365) = round(5083.890) = 5084; sellerLicense = 10126",
+        "buyerFuel = round_half_up(7200*122/365) = round(2406.575) = 2407; sellerFuel = 4793"
+      ]
+    },
+    {
+      "id": "TW-CAR-LAW-05-EV-EXEMPT-2026",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "tw-vehicle-tax-2026-2030",
+      "evaluationDate": "2026-09-01",
+      "sourceRefs": [
+        "MOF-EV-Exemption-2030-12-31"
+      ],
+      "input": {
+        "type": "car",
+        "fuel": "ev",
+        "spec": "204",
+        "evUnit": "hp",
+        "evSimulate": false,
+        "date": "2026-09-01",
+        "rule": "buyer"
+      },
+      "expected": {
+        "licenseTaxTwd": "0",
+        "fuelFeeTwd": "0",
+        "totalAnnualTwd": "0",
+        "statutoryLicense": "11230",
+        "evExempt": true,
+        "buyerTotal": "0",
+        "sellerTotal": "0"
+      },
+      "derivation": [
+        "LAW-SPEC Case 5: Pure EV exempt through 2030-12-31 -> license 0 + fuel 0 = 0 TWD",
+        "Statutory EV car bracket for 204 HP (182.1-262 HP) = 11,230 TWD"
+      ]
+    },
+    {
+      "id": "TW-CAR-LEAP-2028-02-29-DIESEL",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "tw-vehicle-tax-2026-2030",
+      "evaluationDate": "2028-02-29",
+      "sourceRefs": [
+        "MOF-VehicleLicenseTaxAct-Art6-T1",
+        "MOTC-FuelFee-Table"
+      ],
+      "input": {
+        "type": "car",
+        "fuel": "diesel",
+        "spec": "2000",
+        "evUnit": "hp",
+        "evSimulate": false,
+        "date": "2028-02-29",
+        "rule": "buyer"
+      },
+      "expected": {
+        "year": "2028",
+        "leap": true,
+        "totalDays": "366",
+        "sellerDays": "59",
+        "buyerDays": "307",
+        "licenseTaxTwd": "11230",
+        "fuelFeeTwd": "3708",
+        "buyerLicense": "9420",
+        "sellerLicense": "1810",
+        "buyerFuel": "3110",
+        "sellerFuel": "598"
+      },
+      "derivation": [
+        "2028 is leap year (366 days). Jan (31) + Feb 1..28 (28) = 59 seller days; Feb 29..Dec 31 = 307 buyer days",
+        "2000cc diesel: license 11,230, fuel 6,180 * 0.6 = 3,708",
+        "buyerLicense = round_half_up(11230*307/366) = round(9419.699) = 9420; sellerLicense = 1810",
+        "buyerFuel = round_half_up(3708*307/366) = round(3110.262) = 3110; sellerFuel = 598"
+      ]
+    },
+    {
+      "id": "TW-MOTO-125CC-151CC-CLIFF",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "tw-vehicle-tax-2026-2030",
+      "evaluationDate": "2026-07-01",
+      "sourceRefs": [
+        "MOF-VehicleLicenseTaxAct-Art6-T3",
+        "MOTC-FuelFee-Table"
+      ],
+      "input": {
+        "type": "moto",
+        "fuel": "gasoline",
+        "spec": "151",
+        "evUnit": "hp",
+        "evSimulate": false,
+        "date": "2026-07-01",
+        "rule": "buyer"
+      },
+      "expected": {
+        "licenseTaxTwd": "800",
+        "fuelFeeTwd": "600",
+        "totalAnnualTwd": "1400",
+        "sellerDays": "181",
+        "buyerDays": "184"
+      },
+      "derivation": [
+        "Motorcycle > 150cc enters 151-250cc license tax (800) and 126-250cc fuel fee (600) -> 1,400 TWD",
+        "2026-07-01: Jan..Jun = 31+28+31+30+31+30 = 181 seller days; remaining = 184 buyer days"
+      ]
+    },
+    {
+      "id": "TW-TRUCK-2400CC-DIESEL",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "tw-vehicle-tax-2026-2030",
+      "evaluationDate": "2026-07-01",
+      "sourceRefs": [
+        "MOF-VehicleLicenseTaxAct-Art6-T2",
+        "MOTC-FuelFee-Table"
+      ],
+      "input": {
+        "type": "truck",
+        "fuel": "diesel",
+        "spec": "2400",
+        "evUnit": "hp",
+        "evSimulate": false,
+        "date": "2026-07-01",
+        "rule": "buyer"
+      },
+      "expected": {
+        "licenseTaxTwd": "3600",
+        "fuelFeeTwd": "4626",
+        "totalAnnualTwd": "8226"
+      },
+      "derivation": [
+        "Private truck 1801-2400cc diesel: license 3,600 + fuel 7,710 * 0.6 = 4,626 = 8,226 TWD"
+      ]
+    },
+    {
+      "id": "TW-EV-CAR-2068PS-SIM",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "tw-vehicle-tax-2026-2030",
+      "evaluationDate": "2026-09-01",
+      "sourceRefs": [
+        "MOF-VehicleLicenseTaxAct-Art6-T4"
+      ],
+      "input": {
+        "type": "car",
+        "fuel": "ev",
+        "spec": "206.8",
+        "evUnit": "ps",
+        "evSimulate": true,
+        "date": "2026-09-01",
+        "rule": "buyer"
+      },
+      "expected": {
+        "licenseTaxTwd": "11230",
+        "fuelFeeTwd": "0",
+        "statutoryLicense": "11230",
+        "buyerTotal": "3754",
+        "sellerTotal": "7476"
+      },
+      "derivation": [
+        "EV car 206.8 PS lies in 184.8-265.9 PS tier -> statutory 11,230 TWD/yr; simulated buyer share = round_half_up(11230*122/365) = 3754"
+      ]
+    },
+    {
+      "id": "TW-EV-MOTO-2019HP-2020HP",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "tw-vehicle-tax-2026-2030",
+      "evaluationDate": "2026-09-01",
+      "sourceRefs": [
+        "MOF-VehicleLicenseTaxAct-Art6-T5"
+      ],
+      "input": {
+        "type": "moto",
+        "fuel": "ev",
+        "spec": "20.20",
+        "evUnit": "hp",
+        "evSimulate": true,
+        "date": "2026-09-01",
+        "rule": "buyer"
+      },
+      "expected": {
+        "statutoryLicense": "800",
+        "licenseTaxTwd": "800",
+        "fuelFeeTwd": "0"
+      },
+      "derivation": [
+        "EV motorcycle Table 5: <= 20.19 HP is 0 TWD; 20.20-40.03 HP is 800 TWD"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "TW-CAR-TAX-AMOUNT-001: Positive displacement (c.c.) or EV motor output (HP/PS) up to 50,000 with max 2 decimals",
+      "digits": 2,
+      "decimal": ".",
+      "allowGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": null,
+      "min": "1",
+      "max": "5000000",
+      "grouped": [
+        "1,800",
+        null
+      ],
+      "extra": [
+        [
+          "0.01",
+          1
+        ],
+        [
+          "20.19",
+          2019
+        ],
+        [
+          "20,19",
+          null
+        ],
+        [
+          "1800",
+          180000
+        ],
+        [
+          "50000",
+          5000000
+        ],
+        [
+          "50000.01",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "specField": {
+        "basis": "TW-CAR-TAX-P2-001: Invalid displacement or HP must retract all derived outputs and recover cleanly",
+        "field": "spec",
+        "outputId": "totalAnnualTwd",
+        "valid": [
+          "1800",
+          11920
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0",
+            null
+          ],
+          [
+            "-1800",
+            null
+          ],
+          [
+            "1,800",
+            null
+          ],
+          [
+            "1800.123",
+            null
+          ],
+          [
+            "50000.01",
+            null
+          ],
+          [
+            "1200",
+            8640
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "carLicense1800To1801": {
+        "basis": "MOF-T1-1800-CLIFF: Private car license tax jumps from NT$7,120 (<=1800cc) to NT$11,230 (>1800cc)",
+        "field": "spec",
+        "outputId": "licenseTaxTwd",
+        "before": [
+          "1800",
+          7120
+        ],
+        "at": [
+          "1800.01",
+          11230
+        ],
+        "after": [
+          "1801",
+          11230
+        ]
+      },
+      "motoLicense150To151": {
+        "basis": "MOF-T3-150-CLIFF: Motorcycle license tax jumps from NT$0 (<=150cc) to NT$800 (>150cc)",
+        "field": "spec",
+        "outputId": "licenseTaxTwd",
+        "before": [
+          {
+            "type": "moto",
+            "fuel": "gasoline",
+            "spec": "150"
+          },
+          0
+        ],
+        "at": [
+          {
+            "type": "moto",
+            "fuel": "gasoline",
+            "spec": "150.01"
+          },
+          800
+        ],
+        "after": [
+          {
+            "type": "moto",
+            "fuel": "gasoline",
+            "spec": "151"
+          },
+          800
+        ]
+      },
+      "evMoto2019To2020": {
+        "basis": "MOF-T5-2019-CLIFF: EV motorcycle statutory license tax jumps from NT$0 (<=20.19 HP) to NT$800 (20.20+ HP)",
+        "field": "spec",
+        "outputId": "statutoryLicense",
+        "before": [
+          {
+            "type": "moto",
+            "fuel": "ev",
+            "spec": "20.19",
+            "evUnit": "hp"
+          },
+          0
+        ],
+        "at": [
+          {
+            "type": "moto",
+            "fuel": "ev",
+            "spec": "20.20",
+            "evUnit": "hp"
+          },
+          800
+        ],
+        "after": [
+          {
+            "type": "moto",
+            "fuel": "ev",
+            "spec": "20.21",
+            "evUnit": "hp"
+          },
+          800
+        ]
+      },
+      "ruleWindowBoundary": {
+        "basis": "TW-CAR-TAX-WINDOW-2026-2030: Reject evaluation dates outside verified 2026-01-01..2030-12-31 window",
+        "field": "date",
+        "outputId": "totalAnnualTwd",
+        "before": [
+          {
+            "evaluationDate": "2025-12-31",
+            "date": "2025-12-31"
+          },
+          null
+        ],
+        "at": [
+          {
+            "evaluationDate": "2026-01-01",
+            "date": "2026-01-01"
+          },
+          11920
+        ],
+        "after": [
+          {
+            "evaluationDate": "2030-12-31",
+            "date": "2030-12-31"
+          },
+          11920
+        ]
+      }
+    }
+  }
+}
